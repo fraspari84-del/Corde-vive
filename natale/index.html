@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="Corde vive NATALE · Failbravo">
-<meta property="og:description" content="Quattro canti di Natale suonati da sei corde. Falli andare da soli o prendi le note tu, anche in MIDI verso un synth.">
+<meta property="og:description" content="Nove canti di Natale suonati da sei corde. Falli andare da soli o prendi le note tu, anche in MIDI verso un synth.">
 <meta property="og:image" content="https://fraspari84-del.github.io/Corde-vive/natale/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://fraspari84-del.github.io/Corde-vive/natale/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Quattro canti di Natale suonati da sei corde. Falli andare da soli o prendi le note tu, anche in MIDI verso un synth.">
+<meta name="description" content="Nove canti di Natale suonati da sei corde. Falli andare da soli o prendi le note tu, anche in MIDI verso un synth.">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Corde vive NATALE</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -100,6 +100,10 @@ audio{width:100%;max-width:100%}
 .bpmnum{width:6ch;font:inherit;font-size:15px;background:transparent;color:var(--string);border:1px solid var(--line);border-radius:3px;padding:2px 4px;letter-spacing:0}
 .steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .steps button{padding:8px 0;font-size:14px;min-width:0}
+.syncopts{grid-column:1/-1}
+.syncopts select{width:100%;min-width:0}
+#syncInfo{color:var(--cool);font-variant-numeric:tabular-nums;font-size:13px;align-self:center}
+#p-tempo :disabled{opacity:.4;cursor:default}
 .steps button[aria-pressed="true"]{background:var(--string);color:var(--bg);border-color:var(--string)}
 .chords{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .chord{--c:var(--string);min-width:0;min-height:50px;padding:4px 0;border:1.5px solid var(--c);color:var(--c);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(12px,3.6vw,15px);line-height:1.1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -247,6 +251,12 @@ h1{max-width:calc(100% - 122px)}
     <button class="sev tap" id="tapQ" aria-pressed="true">Quantizza</button>
     <div class="steps" id="bpmSteps" role="group" aria-label="Scaglioni BPM"></div>
     <label for="bars">Lunghezza loop<select id="bars"><option value="1">1 battuta</option><option value="2" selected>2 battute</option><option value="4">4 battute</option><option value="8">8 battute</option></select></label>
+    <button class="sev tap" id="syncBtn" aria-pressed="false">Sync Ableton</button>
+    <div class="syncopts sliders" id="syncOpts" hidden>
+      <label for="syncIn">Ingresso clock<select id="syncIn"><option value="">Automatico</option></select></label>
+      <label for="syncOffset"><span>Anticipo · <output id="syncOffOut">0 ms</output></span><input type="range" id="syncOffset" min="-100" max="200" value="0" step="1"></label>
+      <output id="syncInfo" aria-live="off"></output>
+    </div>
   </div>
 
   <!-- ESP: come l'External Signal Processor dell'MS-20. Un suono esterno viene filtrato e ne escono livello, trigger e altezza -->
@@ -317,6 +327,7 @@ h1{max-width:calc(100% - 122px)}
     <p>Suono: passa da Corde a Tromba. Con la tromba la nota dura finché tieni il dito, un'ottava sopra; strimpellando escono note staccate.</p>
     <p>Accordi: i pad colorati sotto le corde sono gli accordi della tonalità scelta nella scheda Accordi. Tocca un colore e le sei corde si accordano su quell'accordo, che puoi strimpellare ovunque; le corde prendono il suo colore. Ritocca il pad acceso, o Riaccorda, per tornare alle accordature libere. Nella scheda scegli tonalità, maggiore o minore, la settima e la disposizione delle note.</p>
     <p>Tempo: BPM da 0 a 1024, col cursore o scrivendo il numero. A 0 il tempo si ferma: click, loop, arpeggio e brano restano sospesi e ripartono da dove erano quando rialzi il BPM. I tasti 37, 52, 110, 150, 172, 1024 portano subito a quello scaglione; con Quantizza acceso il Tap tempo si aggancia allo scaglione più vicino, spento dà il valore esatto battuto.</p>
+    <p>Sync Ableton (scheda Tempo): Corde vive segue il MIDI Clock di Ableton. In loopMIDI crea una porta apposta, diversa da quella delle note; in Ableton, nelle preferenze MIDI, accendi Sync sull'uscita di quella porta. Poi tocca Sync Ableton e premi Play in Ableton: il brano parte dall'inizio, Stop lo ferma (Adeste Fideles, God Rest Ye Merry e Veni, veni Emmanuel aspettano tre movimenti e attaccano sul quattro, così la battuta piena cade sull'uno), e BPM, loop, arpeggio e click seguono il suo tempo. In Guida il brano aspetta sempre le tue note. Anticipo sposta tutto di qualche millisecondo: alzalo se Corde vive suona in ritardo. Richiede Chrome con la pagina su GitHub Pages.</p>
     <p>Loop: imposta il BPM e la lunghezza nella scheda Tempo, accendi il Click se vuoi il metronomo, poi tocca Loop e suona. Il loop registra i tuoi gesti per il numero di battute scelto e poi li ripete; ritocca Loop per sovraincidere, e ancora per smettere. Stop lo ferma, poi Loop lo fa ripartire da capo; Svuota lo cancella. Cambiando BPM con il loop in corso, il loop accelera o rallenta insieme al tempo. Il loop passa per tutti gli effetti e, con il MIDI attivo, esce anche sul synth (nel modo per corda, sui canali 8-13).</p>
     <p>Curva: la striscia sotto i pad. Trascinala verso destra e ogni corda scivola, in modo continuo, verso un accordo non armonico: Cluster stringe tutte le note in un grappolo di semitoni, Alterato sposta alcune corde di un semitono, Quarti di tono le stona di un quarto o mezzo semitono, Tritono sposta metà delle corde di un tritono. Agisce anche sulle note che stanno già suonando, e con il MIDI arriva come pitch bend. Con Molla accesa, quando lasci la striscia torna all'accordo pulito; altrimenti resta dove l'hai lasciata.</p>
     <p>Arp: con Arp acceso le corde non suonano direttamente. Quelle che tieni premute, o che attraversi strimpellando, entrano nell'arpeggio, che suona a tempo col BPM della scheda Tempo. Con Hold le note restano anche quando alzi le dita; se suoni un gruppo nuovo dopo averle lasciate tutte, sostituisce il precedente. Nella scheda Arp scegli lo stile (Up, Down, UpDown, DownUp, Up &amp; Down, Converge, Diverge, Random, Played, Chord Trigger), il rate (da 1/4 a 1/32, anche terzine), il gate e su quante ottave si estende. Tirare una corda tenuta piega anche le note dell'arpeggio; Curva, accordi, effetti e MIDI funzionano come sempre. Le note dell'arpeggio non vengono registrate nel loop.</p>
@@ -324,7 +335,7 @@ h1{max-width:calc(100% - 122px)}
     <p>Spazio: Resonator fa vibrare le corde ferme per simpatia; Octaver aggiunge la coda del riverbero un'ottava sotto o sopra. Delay: tempo libero da 20 a 1500 ms.</p>
     <p>Audio leggero (in fondo, accanto a MIDI): si accende da solo sui telefoni. Riverbero con metà delle linee, una sola onda per nota, al massimo 8 note insieme. Se il telefono regge, puoi spegnerlo. Grafica piena / leggera (in alto a destra): la grafica leggera disegna a 30 fotogrammi, senza scia e con meno dettaglio; di default la grafica è piena. Le due scelte restano salvate su questo telefono.</p>
     <p>Il suono funziona su qualsiasi telefono. Il MIDI verso un synth esterno richiede Chrome con la pagina aperta direttamente (la versione su GitHub Pages), non dentro un'altra app. Modi MIDI: <b>Note</b> (un canale) funziona con tutto, lo scorrimento salta di semitono; <b>Note + bend</b> rende lo scorrimento continuo su un synth monofonico, comandato dall'ultima corda toccata, con lo stesso range di bend impostato sul synth; <b>Per corda</b> manda ogni corda sul suo canale (2-7) per synth multitimbrici o MPE. Panic spegne le note rimaste appese.</p>
-    <p>Brani: nella scheda Brani scegli un canto (Tu scendi dalle stelle, Astro del ciel, Jingle Bells, Adeste Fideles) oppure carica un tuo file .mid; scegliendolo, il BPM si porta sul tempo del brano e lo puoi cambiare anche mentre suona. <b>Suona da sola</b>: le corde si accorciano da sole per prendere ogni nota, il pallino ambra mostra dove; alla fine riparte da capo e resta in play finché non tocchi Ferma, anche se cambi brano; puoi suonarci sopra, e con il MIDI attivo il brano arriva anche al synth. <b>Guida</b>: l'anello rosso indica la corda e il punto da pizzicare, quello tenue la nota dopo; il brano va avanti solo quando prendi la nota giusta (va bene anche un'altra ottava), e con Melodia e basso il basso suona insieme a te. In Guida gli accordi colorati si spengono, perché servono le corde libere. Da un file .mid vengono prese tutte le tracce tranne la batteria; la melodia è la nota più alta di ogni attacco.</p>
+    <p>Brani: nella scheda Brani scegli un canto (Tu scendi dalle stelle, Astro del ciel, Jingle Bells, Adeste Fideles, Carol of the Bells, God Rest Ye Merry, Gentlemen, Veni, veni Emmanuel, Quanno nascette Ninno, Coventry Carol) oppure carica un tuo file .mid; scegliendolo, il BPM si porta sul tempo del brano e lo puoi cambiare anche mentre suona. <b>Suona da sola</b>: le corde si accorciano da sole per prendere ogni nota, il pallino ambra mostra dove; alla fine riparte da capo e resta in play finché non tocchi Ferma, anche se cambi brano; puoi suonarci sopra, e con il MIDI attivo il brano arriva anche al synth. <b>Guida</b>: l'anello rosso indica la corda e il punto da pizzicare, quello tenue la nota dopo; il brano va avanti solo quando prendi la nota giusta (va bene anche un'altra ottava), e con Melodia e basso il basso suona insieme a te. In Guida gli accordi colorati si spengono, perché servono le corde libere. Da un file .mid vengono prese tutte le tracce tranne la batteria; la melodia è la nota più alta di ogni attacco.</p>
     <p>ESP: come l'External Signal Processor dell'MS-20. Nella scheda ESP scegli un ingresso: il microfono (o un ingresso di linea, se il telefono ha una scheda audio collegata) oppure un file audio, che gira in loop. Livello, Taglio basso e Taglio alto isolano la parte di suono che ti interessa; il meter mostra il livello e la linea rossa la Soglia. Peak si accende se l'ingresso satura, Trig a ogni colpo che supera la soglia. Segui altezza: la corda più grave si accorda sulla nota che entra e le altre la seguono mantenendo gli intervalli, in modo continuo (Libero) o a semitoni; quando il suono tace le corde restano dove sono. Pizzico automatico: ogni colpo pizzica tutte le corde, una alla volta in salita o una a caso, più forte se il colpo è forte, e finisce anche nel loop; con Arp acceso, le corde pizzicate dall'ESP entrano nell'arpeggio. Ascolta ingresso fa passare il suono esterno per gli effetti, Resonator compreso, così fa vibrare le corde per simpatia: con il microfono usa le cuffie. Il riconoscimento dell'altezza segue una nota alla volta. Dentro l'anteprima di Claude il microfono è bloccato: lì l'ESP funziona con un file audio.</p>
   </details>
 </div>
@@ -953,7 +964,7 @@ h1{max-width:calc(100% - 122px)}
   }
   function tick(){
     if (!ac) return;
-    const now = ac.currentTime;
+    const now = syncRun ? syncNow() : ac.currentTime;
     if (paused){                              // BPM a 0: il tempo resta sospeso, tutto riparte da dov'era
       const dt = now - (lastTick || now);
       loopStart += dt; nextClick += dt; arpNext += dt; songLast = now; lastTick = now;
@@ -962,7 +973,7 @@ h1{max-width:calc(100% - 122px)}
     }
     lastTick = now;
     while (nextClick < now + 0.12){
-      if (clickOn && nextClick >= now - 0.02) blip(nextClick, beatIdx % 4 === 0);
+      if (clickOn && (!syncOn || syncRun) && nextClick >= now - 0.02) blip(nextClick, beatIdx % 4 === 0);
       nextClick += beatDur(); beatIdx++;
     }
     if (loopState === "rec" || loopState === "play" || loopState === "dub"){
@@ -1076,7 +1087,7 @@ h1{max-width:calc(100% - 122px)}
   arpUI();
 
   function startClock(){ if (!clickTimer) clickTimer = setInterval(tick, 5); }
-  function alignClick(from){ nextClick = from; beatIdx = 0; }
+  function alignClick(from){ if (syncRun) return; nextClick = from; beatIdx = 0; }
   function loopUI(){
     const b = $("loopBtn"), st = loopState;
     b.dataset.state = st;
@@ -1090,7 +1101,7 @@ h1{max-width:calc(100% - 122px)}
   }
   function restart(){
     const now = ac.currentTime;
-    loopStart = now; lastPos = -1; lastCyc = 0;
+    loopStart = now; loopBeat = syncB; lastPos = -1; lastCyc = 0;
     for (const ev of loopEvents) ev.cyc = -1;
     alignClick(now);
   }
@@ -1114,6 +1125,7 @@ h1{max-width:calc(100% - 122px)}
     if (clickOn && (loopState === "empty" || loopState === "stopped")) alignClick(ac.currentTime + 0.05);
   });
   function setBpm(n){
+    if (syncOn) return;                       // comanda Ableton
     n = Math.max(0, Math.min(1024, Math.round(n) || 0));
     if (n === 0){ if (!paused){ paused = true; releaseLoopVoices(); } showBpm(0); return; }
     paused = false;
@@ -1363,6 +1375,132 @@ h1{max-width:calc(100% - 122px)}
     sendBend(chOf(i), semis);
   }
 
+  // ---------- Sync: segue il MIDI Clock di Ableton (24 impulsi per movimento) ----------
+  // Gli impulsi arrivano con un po' di tremolio: una retta sugli ultimi 48 dà tempo e posizione.
+  // Finché il clock corre, click, loop, arpeggio e brano si leggono in movimenti da lì, quindi non possono scivolare.
+  let syncOn = false, syncRun = false, syncAcc = null, syncSrc = null, syncOff = 0;
+  let syncPend = false, syncN = 0, syncPts = [], syncMiss = 0, syncLast = 0, syncDirty = false;
+  let syncT0 = 0, syncB0 = 0, syncB = 0, syncDelta = 0, loopBeat = 0, syncD = null, syncShown = 0, syncLoopWas = false;
+  const beatsPerMs = () => bpm / 60000;
+  function syncTempo(n){                      // cambia il tempo senza arrotondare; il loop si stringe o si allarga insieme
+    n = Math.max(20, Math.min(999, n));
+    const ratio = bpm / n;
+    if (loopLen){ for (const ev of loopEvents) ev.t *= ratio; loopLen *= ratio; lastPos *= ratio; }
+    bpm = n;
+  }
+  function syncFit(){
+    syncDirty = false;
+    const P = syncPts, k = P.length; if (!k) return;
+    if (k >= 4){
+      let mt = 0, mb = 0; for (const p of P){ mt += p.t; mb += p.b; } mt /= k; mb /= k;
+      let a = 0, c = 0; for (const p of P){ a += (p.t-mt)*(p.b-mb); c += (p.t-mt)*(p.t-mt); }
+      if (a > 0 && c > 0) syncTempo(a/c*60000);
+      syncT0 = mt; syncB0 = mb;
+    } else { syncT0 = P[k-1].t; syncB0 = P[k-1].b; }
+  }
+  function syncClock(t){                      // un impulso
+    syncLast = performance.now();
+    if (syncPend){
+      syncPend = false; syncPts = []; syncMiss = 0; syncRun = true;
+      syncB = syncN / 24; beatIdx = Math.ceil(syncB - 0.001);
+      syncPts.push({t, b:syncB}); syncFit();
+      syncPlay();
+    } else if (syncRun){
+      syncN++;
+      const b = syncN / 24;
+      if (syncPts.length >= 4){               // il tempo è cambiato di colpo: riparte dagli ultimi impulsi
+        const err = Math.abs(t - (syncT0 + (b - syncB0)/beatsPerMs()));
+        syncMiss = err > 8 ? syncMiss + 1 : 0;
+        if (syncMiss >= 3){ syncPts = syncPts.slice(-3); syncMiss = 0; }
+      }
+      syncPts.push({t, b}); if (syncPts.length > 48) syncPts.shift();
+      syncDirty = true;
+    } else return;
+    tick();                                   // tiene il passo anche se il browser rallenta i timer in secondo piano
+  }
+  function syncNow(){                         // posizione attuale in movimenti; aggiorna le griglie e restituisce l'ora audio
+    if (syncDirty) syncFit();
+    const pf = performance.now(), d = ac.currentTime - pf/1000;      // l'orologio audio avanza a scatti: tiene il valore più avanti
+    syncD = (syncD == null || Math.abs(d - syncD) > 0.1) ? d : Math.max(d, syncD - 2e-6);
+    const now = pf/1000 + syncD;
+    const b = Math.max(syncB, syncB0 + (pf + syncOff - syncT0)*beatsPerMs());
+    syncDelta = b - syncB; syncB = b;
+    const at = x => now + (x - syncB)*beatDur();
+    nextClick = at(beatIdx);
+    if (loopLen) loopStart = at(loopBeat);
+    const q = arpCfg.rate; arpNext = at(Math.round((syncB + (arpNext - now)/beatDur())/q)*q);
+    return now;
+  }
+  function syncPlay(){
+    if ((syncLoopWas && loopState === "stopped") || loopState === "play" || loopState === "dub"){ restart(); loopState = "play"; syncLoopWas = false; loopUI(); }
+    if ($("songMode").value === "auto"){ if (songOn) songStop(); songStart(); }
+    syncUI();
+  }
+  function syncStop(why){
+    if (!syncRun && !syncPend) return;
+    syncRun = false; syncPend = false;
+    if (songOn && songMode === "auto") songStop();
+    if (loopState === "rec" || loopState === "play" || loopState === "dub"){ loopState = "stopped"; syncLoopWas = true; releaseLoopVoices(); loopUI(); }
+    if (ac) nextClick = ac.currentTime + 0.05;
+    syncUI(why);
+  }
+  function syncMsg(e){
+    const st = e.data[0]; if (st !== 0xF8 && st !== 0xFA && st !== 0xFB && st !== 0xFC && st !== 0xF2) return;
+    const id = e.target.id, want = $("syncIn").value;
+    if (want && id !== want) return;
+    if (syncSrc && syncSrc !== id && (syncRun || syncPend)) return;        // in automatico ascolta una sola sorgente alla volta
+    let t = e.timeStamp; const pf = performance.now(); if (!(Math.abs(pf - t) < 1000)) t = pf;
+    if (st === 0xF8){ if (syncRun || syncPend) syncClock(t); }
+    else if (st === 0xF2) syncSpp = (e.data[1] | (e.data[2] << 7)) * 6;     // posizione in sedicesimi
+    else if (st === 0xFA || st === 0xFB){ syncSrc = id; syncRun = false; syncPend = true; syncN = st === 0xFA ? 0 : syncSpp; }
+    else { syncSpp = syncN; syncStop(); }
+  }
+  let syncSpp = 0;
+  function syncPorts(){
+    if (!syncAcc) return;
+    const ins = [...syncAcc.inputs.values()], sel = $("syncIn"), keep = sel.value || store("cv-syncin") || "";
+    sel.innerHTML = "";
+    const add = (v, n) => { const o = document.createElement("option"); o.value = v; o.textContent = n; sel.appendChild(o); };
+    add("", "Automatico"); for (const p of ins){ add(p.id, p.name || "Ingresso MIDI"); p.onmidimessage = syncMsg; }
+    sel.value = ins.some(p => p.id === keep) ? keep : "";
+    if (!ins.length) say("Sync acceso, ma non vedo ingressi MIDI. Crea una porta in loopMIDI: comparirà da sola.", "err");
+  }
+  function syncUI(why){
+    $("syncBtn").setAttribute("aria-pressed", String(syncOn));
+    $("syncOpts").hidden = !syncOn;
+    for (const el of [$("bpm"), $("bpmNum"), $("tapBtn"), ...document.querySelectorAll("#bpmSteps button")]) el.disabled = syncOn;
+    $("syncInfo").textContent = !syncOn ? "" : why || (syncRun ? "In play · " + (Math.round(bpm*10)/10) + " BPM" : "Pronto: premi Play in Ableton");
+  }
+  function syncEvery(){                       // ogni 250 ms: mostra il tempo, si accorge se il clock sparisce
+    if (!syncRun) return;
+    if (performance.now() - syncLast > 1500){ syncStop("Clock perso: controlla la porta, poi premi Play"); return; }
+    if (Math.abs(bpm - syncShown) > 0.08){ syncShown = Math.round(bpm*10)/10; showBpm(syncShown); syncUI(); }
+  }
+  setInterval(syncEvery, 250);
+  $("syncBtn").addEventListener("click", async () => {
+    if (syncOn){
+      syncStop(); syncOn = false; syncSrc = null; syncLoopWas = false;
+      if (syncAcc){ syncAcc.onstatechange = null; for (const p of syncAcc.inputs.values()) p.onmidimessage = null; } syncAcc = null;
+      setBpm(bpm); syncUI(); say("Sync spento: il tempo torna a Corde vive."); return;
+    }
+    audio(); if (ac.state === "suspended") ac.resume();
+    if (!navigator.requestMIDIAccess){ say("Questo browser non supporta il MIDI. Apri la pagina in Chrome.", "err"); return; }
+    try { syncAcc = await navigator.requestMIDIAccess({sysex:false}); }
+    catch(err){
+      if (framed()) say("Qui il MIDI è bloccato perché la pagina è aperta dentro un'altra app (per esempio l'anteprima di Claude). Per il sync apri la versione su GitHub Pages, direttamente in Chrome.", "err");
+      else say("Accesso MIDI negato. In Chrome tocca il lucchetto accanto all'indirizzo, poi Autorizzazioni, Dispositivi MIDI, Consenti, e riprova.", "err");
+      return;
+    }
+    if (paused) setBpm(bpm);
+    syncOn = true; startClock(); syncShown = 0;
+    say("Sync acceso. In Ableton attiva Sync sull'uscita della porta, poi premi Play.", "ok");
+    syncAcc.onstatechange = syncPorts; syncPorts(); syncUI();
+  });
+  $("syncIn").addEventListener("change", e => { syncStop(); syncSrc = null; store("cv-syncin", e.target.value); syncUI(); });
+  $("syncOffset").addEventListener("input", e => { syncOff = Number(e.target.value); $("syncOffOut").textContent = (syncOff > 0 ? "+" : "") + syncOff + " ms"; store("cv-syncoff", syncOff); });
+  { const v = Number(store("cv-syncoff")) || 0; $("syncOffset").value = v; syncOff = Number($("syncOffset").value); $("syncOffOut").textContent = (syncOff > 0 ? "+" : "") + syncOff + " ms"; }
+  syncUI();
+
   // ---------- Brani: traccia MIDI ----------
   // I canti sono scritti qui in ottavi (nota:durata), melodia e basso; un file .mid viene letto e trasformato nello stesso formato.
   const PCS = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
@@ -1415,7 +1553,46 @@ h1{max-width:calc(100% - 122px)}
        Bb4:2 A4:2 G4:2 F4:2 E4:4 F4:2 Bb4:2 A4:4 G4:3 F4:1 F4:6`,
       "r:2 " + bassLine(`F2 F2 C3 C3 F2 Bb2 F2 C3 D3 G2 C3 F2 C3 G2 C3 C3 F2 F2 G2 F2 C3 G2 C3 C3
         F2 C3 F2 F2 C3 C3 F2 C3 C3 F2 C3 Bb2 F2 C3`, 4) + " F2:6"),
+    makeSong("Carol of the Bells", 152, -3, (() => {           // il giro di quattro note (Shchedryk, Leontovych)
+      const o = "Bb4:2 A4:1 Bb4:1 G4:2 ", u = "D5:2 C5:1 D5:1 Bb4:2 ";
+      return o.repeat(12) + u.repeat(4)
+        + "G5:2 G5:1 G5:1 F5:1 Eb5:1 D5:2 D5:1 D5:1 C5:1 Bb4:1 C5:2 C5:1 C5:1 D5:1 C5:1 G4:2 G4:1 G4:1 G4:2 "
+        + "D4:1 E4:1 F#4:1 G4:1 A4:1 Bb4:1 C5:1 D5:1 C5:2 Bb4:2 ".repeat(2) + o.repeat(12);
+    })(),
+      "r:24 " + bassLine(`G3 F3 Eb3 D3 G3 F3 Eb3 D3 G3 F3 Eb3 D3 C3 G2 C3 G2 D3 D3 D3 D3
+        G3 F3 Eb3 D3 G3 F3 Eb3 D3 G2 G2 G2 G2`, 6)),
+    makeSong("God Rest Ye Merry, Gentlemen", 120, 0,
+      `E4:2 E4:2 B4:2 B4:2 A4:2 G4:2 F#4:2 E4:2 D4:2 E4:2 F#4:2 G4:2 A4:2 B4:6
+       E4:2 E4:2 B4:2 B4:2 A4:2 G4:2 F#4:2 E4:2 D4:2 E4:2 F#4:2 G4:2 A4:2 B4:6
+       B4:2 C5:2 A4:2 B4:2 C5:2 D5:2 E5:2 B4:2 A4:2 G4:2 E4:2 F#4:2 G4:2 A4:4
+       G4:2 A4:2 B4:4 C5:2 B4:2 B4:2 A4:2 G4:2 F#4:2 E4:4 G4:1 F#4:1 E4:2 A4:4
+       G4:2 A4:2 B4:2 C5:2 D5:2 E5:2 B4:2 A4:2 G4:2 F#4:2 E4:6`,
+      "r:2 " + bassLine(`E2 E2 C3 G2 E2 A2 B2 B2 E2 E2 C3 G2 E2 A2 B2 B2 A2 A2 G2 D3 E2 E2 D3 D3
+        G2 G2 B2 B2 E2 E2 D3 D3 G2 G2 E2 B2`, 4) + " E2:6"),
+    makeSong("Veni, veni Emmanuel", 88, 0,
+      `E4:2 G4:2 B4:2 B4:2 B4:2 A4:2 C5:2 B4:2 A4:2 G4:6 A4:2 B4:2 G4:2 E4:2 G4:2 A4:2 F#4:2 E4:2 D4:2 E4:6
+       A4:2 A4:2 E4:2 E4:2 F#4:2 G4:4 F#4:2 E4:2 D4:6 G4:2 A4:2 B4:2 B4:2 B4:2 A4:2 C5:2 B4:2 A4:2 G4:6
+       D5:2 D5:6 B4:2 B4:6 B4:2 A4:2 C5:2 B4:2 A4:2 G4:6 A4:2 B4:2 G4:2 E4:2 G4:2 A4:2 F#4:2 E4:2 D4:2 E4:6`,
+      "r:2 " + bassLine(`E2 E2 A2 D3 G2 G2 E2 E2 A2 B2 E2 E2 A2 A2 E2 B2 D3 D3 E2 E2 A2 D3 G2 G2
+        G2 G2 E2 E2 A2 D3 G2 G2 E2 E2 A2 B2`, 4) + " E2:6"),
+    makeSong("Quanno nascette Ninno", 84, 0,
+      `D5:1 D5:2 C5:1 B4:2 A4:1 G4:5 G4:1 B4:2 B4:1 D5:1.5 C5:0.5 B4:1 A4:4 r:1
+       B4:1 A4:2 B4:1 A4:2 B4:1 C5:1 D5:1 E5:1 E5:1 D5:1 C5:1 B4:3 C5:1 B4:1 A4:1 G4:3
+       B4:1 C5:1 D5:1 C5:1 B4:1 C5:1 A4:1 B4:1 C5:1 B4:1 A#4:1 B4:1 B4:1 C5:1 D5:1
+       C5:1 B4:1 C5:1 A4:1 B4:1 C5:1 B4:4 r:1 A4:1 B4:2 C5:1 D5:1.5 C5:0.5 B4:1 A4:5
+       B4:1 A4:2 B4:1 A4:2 B4:1 C5:1 D5:1 E5:1 E5:1 D5:1 C5:1 B4:2 C5:1 B4:2 A4:1 G4:4`,
+      "r:1 " + bassLine(`G2 D3 G2 G2 G2 G2 D3 D3 D3 D3 C3 C3 G2 D3 G2 G2 D3 D3 G2 G2 D3 D3 G2 G2
+        G2 G2 D3 D3 D3 D3 C3 C3 G2 D3`, 3) + " G2:5"),
+    makeSong("Coventry Carol", 84, 0,                         // finisce sul maggiore (si naturale), come nell'originale
+      `G4:2 G4:2 F#4:2 G4:4 Bb4:2 A4:3 A4:1 G4:1 G4:1 F#4:6 G4:2 A4:2 Bb4:2 C5:2 A4:4
+       G4:4 D5:2 C5:3 C5:1 Bb4:1 Bb4:1 A4:6 G4:2 F#4:2 G4:2 C5:2 A4:4 B4:6
+       G4:2 G4:2 F#4:2 G4:4 Bb4:2 A4:4 G4:2 F#4:6 G4:2 A4:2 Bb4:2 C5:2 A4:4
+       G4:4 D5:2 C5:4 Bb4:2 A4:4 Bb4:2 A4:3 A4:1 G4:2 F#4:6 G4:2 F#4:2 G4:2 C5:2 A4:4 B4:6`,
+      `G2:6 G2:6 C3:6 D3:6 G2:6 C3:2 D3:4 G2:6 C3:6 D3:6 G2:6 C3:2 D3:4 G2:6
+       G2:6 G2:6 C3:6 D3:6 G2:6 C3:2 D3:4 G2:6 C3:6 F2:6 C3:6 D3:6 G2:6 C3:2 D3:4 G2:6`),
   ];
+  // canti in 4/4 che cominciano un movimento prima della battuta: col sync la battuta piena va sull'uno
+  for (const s of SONGS) if (/^(Adeste|God Rest|Veni)/.test(s.name)) s.pickup = 1;
   let song = SONGS[0], songOn = false, songMode = "auto", songParts = "all";
   let songBeat = 0, songLast = 0, songIdx = 0, songOffs = [], songList = [], songLen = 0;
   let guideSteps = [], guideIdx = 0;
@@ -1455,7 +1632,7 @@ h1{max-width:calc(100% - 122px)}
       return false;
     });
     if (!songOn || songMode !== "auto") return;
-    songBeat += (now - songLast) / beatDur(); songLast = now;
+    songBeat += syncRun ? syncDelta : (now - songLast) / beatDur(); songLast = now;
     const before = songIdx;
     while (songIdx < songList.length && songList[songIdx].b <= songBeat){
       const nt = songList[songIdx++];
@@ -1474,16 +1651,20 @@ h1{max-width:calc(100% - 122px)}
     $("songInfo").textContent = guideIdx + " / " + guideSteps.length;
     if (guideIdx >= guideSteps.length){ guideIdx = 0; say("Brano finito, si riparte da capo.", "ok"); }
   }
+  // col clock in corsa il brano parte sul movimento: subito con Play, alla battuta successiva se lo avvii a mano
+  function syncStartAt(){
+    if (song.pickup) return syncB - (Math.ceil((syncB - 0.05 + song.pickup)/4)*4 - song.pickup);     // da Play: tre movimenti d'attesa, poi il levare sul quattro
+    const k = Math.ceil(syncB - 0.05); return syncB - (syncPts.length <= 1 ? k : Math.ceil((syncB - 0.05)/4)*4); }
   function songStart(){
     audio(); if (ac.state === "suspended") ac.resume(); startClock();
     songMode = $("songMode").value; songParts = $("songParts").value;
     if (!song.bpmSet){ setBpm(song.bpm); song.bpmSet = true; }     // al primo avvio il BPM va sul tempo del brano
     songOn = true; songMarks.fill(null);
     if (songMode === "auto"){
-      songList = songNotes(); songIdx = 0; songBeat = -0.25; songLast = ac.currentTime;
+      songList = songNotes(); songIdx = 0; songBeat = syncRun ? syncStartAt() : -0.25; songLast = ac.currentTime;
       songLen = Math.ceil(Math.max(...song.notes.map(n => n.b + n.d)) * 2) / 2;   // lunghezza del giro, a mezzo movimento
       $("songInfo").textContent = "nota 0 / " + songList.length;
-      say("Suona da sola: " + song.name + ". Puoi suonarci sopra.", "ok");
+      say("Suona da sola: " + song.name + (syncRun && song.pickup ? ". Attacca sul quattro, la battuta piena cade sull'uno." : ". Puoi suonarci sopra."), "ok");
     } else {
       if (chordDeg != null) setChord(null);              // in guida servono le corde libere
       const seen = new Set();
@@ -1504,7 +1685,7 @@ h1{max-width:calc(100% - 122px)}
   $("songPlay").addEventListener("click", () => songOn ? songStop() : songStart());
   $("songSel").addEventListener("change", e => {          // cambiando brano, se stava suonando continua con quello nuovo
     const was = songOn; songStop(); song = SONGS[Number(e.target.value)]; setBpm(song.bpm); song.bpmSet = true;
-    if (was) songStart(); else say(song.name + " · " + song.bpm + " BPM.", "ok");
+    if (was) songStart(); else say(song.name + (syncOn ? " · segue il tempo di Ableton." : " · " + song.bpm + " BPM."), "ok");
   });
   $("songMode").addEventListener("change", () => { if (songOn){ songStop(); songStart(); } });
   $("songParts").addEventListener("change", () => { if (songOn){ songStop(); songStart(); } });
